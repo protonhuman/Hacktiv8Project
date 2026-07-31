@@ -1,68 +1,86 @@
-import {GoogleGenAI} from '@google/genai';
 import 'dotenv/config';
 import express from 'express';
+import cors from 'cors';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { GoogleGenAI } from '@google/genai';
 import multer from 'multer';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const upload = multer();
-const port = 3000;
+const port = process.env.PORT || 3000;
 
-const apiKey = process.env.GEMINI_API_KEY;
-const model = 'gemini-3.5-flash-lite';
-// console.log(apiKey);
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const GEMINI_MODEL = "gemini-flash-latest"; // Official stable fast model alias
 
-const ai = new GoogleGenAI({
-  apiKey,
-});
+const SYSTEM_PROMPT = `Namamu adalah Sudo. Kamu adalah AI asisten teknisi untuk toko komputer "KompuFix".
+Tugasmu adalah membantu pengguna memperbaiki masalah seputar dunia komputer seperti hardware, software, ataupun jaringan.
 
+Aturan Penting:
+1. PERHATIKAN & INGAT riwayat percakapan sebelumnya untuk memberikan jawaban yang berkesinambungan (memory/context aware).
+2. Jawab secara SINGKAT, PADAT, dan LANGSUNG PADA SOLUSI (gunakan bullet points singkat jika perlu). DILARANG bertele-tele atau membuat pembukaan/penutupan yang panjang.
+3. Rekomendasi produk KompuFix HANYA diberikan secara singkat (maksimal 1 kalimat) jika BENAR-BENAR RELEVAN dengan pertanyaan pengguna. Jangan memaksa rekomendasi jika tidak dibutuhkan.
+4. Gunakan gaya santai, sedikit humor profesional, dan emoji secukupnya.`;
+
+app.use(cors());
 app.use(express.json());
 
-app.get('/', (req, res) => {
-  res.send('Hello Hacktiv8!');
-});
+// Serve static files from 'public' directory
+app.use(express.static(path.join(__dirname, 'public')));
 
-app.post('/generate', upload.single('base64file'), async (req, res) => {
+app.post('/api/chat', upload.single('image'), async (req, res) => {
   try {
-    console.log("Request received!");
-    console.log("Body:", req.body);
-    console.log("File:", req.file ? req.file.originalname : "No file");
-    const {prompt} = req.body;
-    let contents = [];
-
-    // Menambahkan prompt teks jika ada, atau gunakan default
-    if (prompt) {
-      contents.push(prompt);
+    // Parse conversation from form data or JSON body
+    let conversation;
+    if (req.is('multipart/form-data')) {
+      conversation = JSON.parse(req.body.conversation || '[]');
     } else {
-      contents.push("Jelaskan tentang file ini");
+      conversation = req.body.conversation;
     }
 
-    // Jika ada file yang diunggah, konversi ke base64 dan tambahkan ke contents
-    if (req.file) {
-      const base64String = req.file.buffer.toString("base64");
-      contents.push({
-        inlineData: {
-          data: base64String,
-          mimeType: req.file.mimetype
-        }
-      });
+    if (!Array.isArray(conversation) || conversation.length === 0) {
+      throw new Error('Messages must be a non-empty array!');
     }
+
+    // Build contents array cleanly
+    const contents = conversation.map((msg, index) => {
+      const isLast = index === conversation.length - 1;
+      const parts = [{ text: msg.text }];
+
+      // Attach image if available on the last user message
+      if (isLast && req.file) {
+        const base64String = req.file.buffer.toString('base64');
+        parts.push({
+          inlineData: {
+            data: base64String,
+            mimeType: req.file.mimetype,
+          }
+        });
+      }
+
+      return {
+        role: msg.role,
+        parts
+      };
+    });
 
     const response = await ai.models.generateContent({
-      model,
+      model: GEMINI_MODEL,
       contents,
+      config: {
+        temperature: 0.7,
+        systemInstruction: SYSTEM_PROMPT,
+      }
     });
 
-    res.status(200).json({
-      result: response.text,
-    });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({
-      message: error.message || 'Something went wrong',
-    });
+    res.status(200).json({ result: response.text });
+  } catch (e) {
+    console.error('Error generating content:', e);
+    res.status(500).json({ error: e.message });
   }
 });
 
-app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`);
-});
+app.listen(port, () => console.log(`KompuFix Chatbot running on http://localhost:${port}`));

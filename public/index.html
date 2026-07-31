@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KompuFix - Spesialis Solusi & Part Komputer</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-container">
+      <div class="logo">💻 KompuFix</div>
+      <nav class="nav">
+        <a href="#services">Layanan</a>
+        <a href="#chat-section" class="btn-primary">Tanya Sudo</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Upgrade Performa, Berantas Masalah PC!</h1>
+      <p>KompuFix hadir memberikan layanan perbaikan hardware, software, dan jaringan terbaik. Tidak tahu part apa yang harus di-upgrade? Tanya Sudo, asisten AI andalan kami!</p>
+      <a href="#chat-section" class="btn-primary btn-large">Mulai Chat dengan Sudo 🚀</a>
+    </div>
+  </section>
+
+  <section id="services" class="services">
+    <h2>Layanan Kami</h2>
+    <div class="service-cards">
+      <div class="card">
+        <h3>🔧 Hardware Repair</h3>
+        <p>Mulai dari ganti thermal paste, perbaikan motherboard, hingga rakit PC impian.</p>
+      </div>
+      <div class="card">
+        <h3>💿 Software & OS</h3>
+        <p>Instalasi sistem operasi bersih, pembersihan virus, dan optimasi performa.</p>
+      </div>
+      <div class="card">
+        <h3>🌐 Networking</h3>
+        <p>Setup router, perluasan sinyal Wi-Fi, hingga pemasangan kabel LAN terstruktur.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="chat-section" class="chat-section">
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="bot-info">
+          <span class="bot-avatar">🤖</span>
+          <div>
+            <h2>Sudo</h2>
+            <p>Teknisi AI KompuFix (Online)</p>
+          </div>
+        </div>
+      </div>
+      <div id="chat-box" class="chat-box">
+        <div class="message bot">
+          <p>Halo! Sudo di sini! 🤖 Ada masalah apa dengan PC kamu hari ini? Lemot? Sering blue screen? Atau butuh rekomendasi upgrade biar main game makin rata kanan? 😎</p>
+        </div>
+      </div>
+      <form id="chat-form" class="chat-form">
+        <input type="file" id="file-input" accept="image/*" hidden />
+        <div id="image-preview" class="image-preview" style="display:none;">
+          <img id="preview-img" src="" alt="preview"/>
+          <button type="button" id="remove-img" class="remove-img">&times;</button>
+        </div>
+        <div class="input-row">
+          <button type="button" id="attach-btn" class="attach-btn" title="Kirim foto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+            </svg>
+          </button>
+          <input type="text" id="user-input" placeholder="Tanya Sudo di sini..." autocomplete="off" required />
+          <button type="submit" class="send-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 KompuFix. Semua part dijamin original dan garansi resmi.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
